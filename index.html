@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <title>CSV Table Display</title>
+  <style>
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 8px;
+    }
+    table { margin-bottom: 20px; }
+  </style>
+</head>
+
+<body>
+  <h2>Table 1: Input Data</h2>
+  <table id="table1">
+    <thead>
+      <tr>
+        <th>Index #</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>Table 2: Processed Values</h2>
+  <table id="table2">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    // read CSV and display
+    async function loadCSV() {
+      const response = await fetch("Table_Input.csv"); //saved in local file
+      const text = await response.text();
+
+      const rows = text.trim().split("\n").map(r => r.split(","));
+      const header = rows[0]; // ["Index #","Value"]
+      const data = rows.slice(1); // Remove the header
+
+      // display Table 1
+      const tbody1 = document.querySelector("#table1 tbody");
+      data.forEach(row => {
+        let tr = document.createElement("tr");
+        row.forEach(cell => {
+          let td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody1.appendChild(tr);
+      });
+
+      // convert key:value
+      let values = {};
+      data.forEach(row => {
+        values[row[0]] = parseInt(row[1]);
+      });
+
+      // calculate Table 2
+      let table2Data = [
+        {Category: "Alpha", Value: values["A5"] + values["A20"]},
+        {Category: "Beta", Value: Math.floor(values["A15"] / values["A7"])}, // Integer division
+        {Category: "Charlie", Value: values["A13"] * values["A12"]}
+      ];
+
+      // display Table 2
+      const tbody2 = document.querySelector("#table2 tbody");
+      table2Data.forEach(row => {
+        let tr = document.createElement("tr");
+        let td1 = document.createElement("td");
+        td1.textContent = row.Category;
+        let td2 = document.createElement("td");
+        td2.textContent = row.Value;
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tbody2.appendChild(tr);
+      });
+    }
+
+    loadCSV();
+  </script>
+</body>
+</html>
